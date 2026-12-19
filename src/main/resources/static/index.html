@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sigma Education Loan - Full Stack</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef5f9; text-align: center; padding: 30px; }
+    .card { background: white; max-width: 450px; margin: auto; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2 { color: #0056b3; }
+    input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
+    button { background: #28a745; color: white; border: none; padding: 12px; width: 95%; font-size: 16px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+    table { width: 90%; max-width: 700px; margin: 30px auto; border-collapse: collapse; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #0056b3; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🎓 Sigma Education Loan Portal</h2>
+    <input type="text" id="studentName" placeholder="Student Name">
+    <input type="text" id="course" placeholder="Course (e.g., B.Tech, MBA)">
+    <input type="number" id="marks" placeholder="12th Percentage (e.g., 75)">
+    <input type="number" id="loanAmount" placeholder="Loan Amount (Rs.)">
+    <button onclick="submitLoan()">Apply for Loan</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Student Name</th><th>Course</th><th>Loan</th><th>Total Payable</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="loanTableBody"></tbody>
+  </table>
+
+  <script>
+    const API_URL = "http://localhost:8080/api/loans";
+
+    async function submitLoan() {
+      const loanData = {
+        studentName: document.getElementById("studentName").value,
+        course: document.getElementById("course").value,
+        marks: Number(document.getElementById("marks").value),
+        loanAmount: Number(document.getElementById("loanAmount").value)
+      };
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loanData)
+      });
+
+      loadLoans();
+    }
+
+    async function loadLoans() {
+      const response = await fetch(API_URL);
+      const loans = await response.json();
+      const tbody = document.getElementById("loanTableBody");
+      tbody.innerHTML = "";
+
+      loans.forEach(l => {
+        tbody.innerHTML += `<tr>
+          <td>${l.id}</td><td>${l.studentName}</td><td>${l.course}</td>
+          <td>Rs. ${l.loanAmount}</td><td>Rs. ${l.totalPayable}</td><td><b>${l.status}</b></td>
+        </tr>`;
+      });
+    }
+
+    loadLoans();
+  </script>
+</body>
+</html>
